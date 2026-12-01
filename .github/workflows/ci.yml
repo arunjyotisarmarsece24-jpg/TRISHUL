@@ -26,7 +26,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pytest torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy pytest flask torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Verify RV32I firmware generation is up to date
         run: python sw/riscv_programs/gen_trishul_firmware.py

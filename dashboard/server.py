@@ -1,0 +1,170 @@
+"""
+TRISHUL Interactive Verification & Waveform Dashboard Server (Flask).
+Lets you inspect Day-by-Day RTL truth tables, VCD waveforms, pytest suite
+results, and RTX / Colab T4 GPU CUDA benchmarks in a local web UI.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Dict, List
+
+import torch
+from flask import Flask, jsonify, render_template
+
+from dashboard.vcd_parser import parse_vcd
+from gpu.hft_quant_gpu import benchmark_hft_gpu
+from gpu.pqc_ntt_gpu import benchmark_pqc_ntt
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DAY1_DIR = REPO_ROOT / "day-by-day" / "day-001-counter"
+
+# Import Day 1 helper dynamically because `day-001-counter` uses hyphens
+import importlib.util
+
+_day1_spec = importlib.util.spec_from_file_location(
+    "day1_golden_and_gpu_check",
+    DAY1_DIR / "day1_golden_and_gpu_check.py",
+)
+_day1_mod = importlib.util.module_from_spec(_day1_spec)  # type: ignore[arg-type]
+assert _day1_spec is not None and _day1_spec.loader is not None
+_day1_spec.loader.exec_module(_day1_mod)
+
+
+def create_app() -> Flask:
+    app = Flask(
+        __name__,
+        template_folder=str(Path(__file__).resolve().parent / "templates"),
+    )
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
+
+    @app.get("/api/overview")
+    def overview():
+        day_folders: List[Dict[str, object]] = []
+        day_root = REPO_ROOT / "day-by-day"
+        if day_root.exists():
+            for p in sorted(day_root.iterdir()):
+                if p.is_dir() and re.match(r"day-\d{3}-", p.name):
+                    files = sorted(f.name for f in p.iterdir() if f.is_file())
+                    day_folders.append({"name": p.name, "files": files})
+
+        return jsonify(
+            {
+                "repo_root": str(REPO_ROOT),
+                "iverilog_available": shutil.which("iverilog") is not None,
+                "gtkwave_available": shutil.which("gtkwave") is not None,
+                "cuda_available": torch.cuda.is_available(),
+                "gpu_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU-only",
+                "day_folders": day_folders,
+            }
+        )
+
+    @app.post("/api/run/day1")
+    def run_day1():
+        if shutil.which("iverilog") is None or shutil.which("vvp") is None:
+            return jsonify({"ok": False, "error": "iverilog/vvp not found in PATH"}), 500
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vvp_file = Path(tmp) / "sim_day1.vvp"
+            comp = subprocess.run(
+                [
+                    "iverilog",
+                    "-g2012",
+                    "-Wall",
+                    "-o",
+                    str(vvp_file),
+                    "param_counter.sv",
+                    "tb_param_counter.sv",
+                ],
+                cwd=str(DAY1_DIR),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if comp.returncode != 0:
+                return jsonify({"ok": False, "error": comp.stderr or comp.stdout}), 500
+
+            sim = subprocess.run(
+                ["vvp", str(vvp_file)],
+                cwd=str(DAY1_DIR),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        vcd_path = DAY1_DIR / "tb_param_counter.vcd"
+        vcd_data = parse_vcd(vcd_path) if vcd_path.exists() else {"signals": [], "end_time": 0, "timescale": "1ps"}
+        golden = _day1_mod.simulate_counter_golden(width=8, cycles=260)
+        gpu_latency = _day1_mod.analyze_hft_and_pqc_timing_on_device()
+
+        # Parse table rows from testbench output
+        rows = []
+        for line in sim.stdout.splitlines():
+            if "|" in line and "ns" in line and "Time" not in line:
+                parts = [p.strip() for p in line.split("|")]
+                if len(parts) == 8:
+                    rows.append(
+                        {
+                            "time": parts[0],
+                            "rst_n": parts[1],
+                            "en": parts[2],
+                            "load": parts[3],
+                            "clear": parts[4],
+                            "count": parts[5],
+                            "overflow": parts[6],
+                            "event": parts[7],
+                        }
+                    )
+
+        passed = (sim.returncode == 0) and ("PASS:" in sim.stdout) and ("FAIL:" not in sim.stdout)
+        return jsonify(
+            {
+                "ok": passed,
+                "stdout": sim.stdout,
+                "rows": rows,
+                "vcd": vcd_data,
+                "golden": golden,
+                "gpu_latency": gpu_latency,
+            }
+        )
+
+    @app.post("/api/run/pytest")
+    def run_pytest():
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-v"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        tests = []
+        for line in proc.stdout.splitlines():
+            m = re.match(r"^(tests/\S+)\s+(PASSED|FAILED|SKIPPED)\s+\[", line.strip())
+            if m:
+                tests.append({"name": m.group(1), "status": m.group(2)})
+        return jsonify(
+            {
+                "ok": proc.returncode == 0,
+                "returncode": proc.returncode,
+                "tests": tests,
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+            }
+        )
+
+    @app.post("/api/run/gpu")
+    def run_gpu():
+        pqc = benchmark_pqc_ntt(batch_size=8192)
+        hft = benchmark_hft_gpu()
+        return jsonify({"ok": True, "pqc_ntt_gpu": pqc, "hft_quant_gpu": hft})
+
+    return app

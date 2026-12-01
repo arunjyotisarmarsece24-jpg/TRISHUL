@@ -27,6 +27,16 @@ Even a "simple" synchronous counter is a mission-critical silicon block across y
 
 ### How to Run & Check Your Output Properly
 
+**Option 1 — Interactive Verification & Waveform Dashboard (Recommended):**
+```powershell
+python run_dashboard.py
+```
+Opens `http://127.0.0.1:8050` in your browser with:
+- Live **digital timing waveform** parsed directly from `tb_param_counter.vcd`
+- Cycle-by-cycle **truth table** (`rst_n`, `en`, `load`, `clear`, `count`, `overflow`)
+- One-click buttons for `pytest -v` and RTX / Colab T4 GPU CUDA benchmarks
+
+**Option 2 — Terminal + GTKWave:**
 ```powershell
 cd day-by-day/day-001-counter
 .\run_day1.ps1

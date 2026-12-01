@@ -12,6 +12,10 @@ Rather than tackling the entire SoC on Day 1, TRISHUL is organized into a **30-D
 
 - **Today — Day 001 ([`day-by-day/day-001-counter/`](./day-by-day/day-001-counter/)):** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & PQC Constant-Time Watchdog)
   ```powershell
+  # Option A: Interactive Web Dashboard (live VCD waveform + truth table + GPU & pytest runner)
+  python run_dashboard.py
+
+  # Option B: Terminal check for Day 001
   cd day-by-day/day-001-counter
   .\run_day1.ps1
   ```

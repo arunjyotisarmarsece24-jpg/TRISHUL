@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRISHUL — ECE/VLSI Verification & GPU Cockpit</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121932;
+      --panel-2: #182242;
+      --border: #283566;
+      --text: #e6ecff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #0f172a, #17153b);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.4px; }
+    .brand p { margin: 3px 0 0; color: var(--muted); font-size: 0.86rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+    .badge.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    button {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+    .status-pill {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 3px; }
+    .val.pass { color: var(--green); }
+    .val.fail { color: var(--red); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.02); }
+    .wave-wrap {
+      overflow-x: auto;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .wave-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    pre {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      max-height: 260px;
+    }
+    .test-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+    .tag-pass { color: var(--green); font-weight: 700; }
+    .tag-fail { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🔱 TRISHUL — Verification &amp; VCD Waveform Cockpit</h1>
+      <p>ECE/VLSI Step-by-Step Output Inspector · RTL (Icarus Verilog) + RISC-V + PQC NTT + HFT Quant + CUDA GPU</p>
+    </div>
+    <div class="badges" id="env-badges">
+      <span class="badge">Loading environment...</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <button id="btn-day1" onclick="runDay1()">▶ Run &amp; Check Day 001 (RTL + VCD + GPU)</button>
+      <button id="btn-pytest" class="secondary" onclick="runPytest()">🧪 Run Full Suite (pytest -v)</button>
+      <button id="btn-gpu" class="secondary" onclick="runGpu()">⚡ Run GPU CUDA Benchmarks</button>
+      <span class="status-pill" id="status-pill">Ready</span>
+    </div>
+
+    <!-- Day 1 KPIs -->
+    <div class="grid">
+      <div class="card">
+        <h2>Day 001 RTL Verification Status</h2>
+        <div class="kpi-grid" id="day1-kpis">
+          <div class="kpi"><div class="label">RTL Simulation</div><div class="val">—</div></div>
+          <div class="kpi"><div class="label">Golden Parity</div><div class="val">—</div></div>
+          <div class="kpi"><div class="label">HW Latency (100 MHz)</div><div class="val">—</div></div>
+          <div class="kpi"><div class="label">SW Tail (p99) vs HW Jitter</div><div class="val">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>PQC Constant-Time &amp; Day Tracker</h2>
+        <div class="kpi-grid" id="tracker-kpis">
+          <div class="kpi"><div class="label">PQC Timing Leakage</div><div class="val">—</div></div>
+          <div class="kpi"><div class="label">Completed Day Folders</div><div class="val">—</div></div>
+          <div class="kpi"><div class="label">Target GPU</div><div class="val" id="gpu-name-kpi">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real VCD Digital Waveform Viewer -->
+    <div class="card">
+      <h2>
+        <span>📈 Day 001 Live Digital Waveform (Parsed from <code>tb_param_counter.vcd</code>)</span>
+        <span id="wave-meta" style="font-size:0.8rem; color:var(--muted);"></span>
+      </h2>
+      <div class="wave-controls">
+        <label>Zoom: <input type="range" id="zoom-slider" min="1" max="4" step="0.25" value="1.5" oninput="renderWaveform()" /></label>
+        <span id="cursor-readout">Hover over waveform to inspect signal values</span>
+      </div>
+      <div class="wave-wrap" id="wave-wrap">
+        <div style="color:var(--muted); padding:20px;">Running Day 001 simulation to load waveform...</div>
+      </div>
+    </div>
+
+    <!-- Cycle-by-cycle Truth Table -->
+    <div class="card">
+      <h2>✅ Day 001 Cycle-by-Cycle Truth Table</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th><th>rst_n</th><th>en</th><th>load</th><th>clear</th><th>count</th><th>overflow</th><th>Verified Event</th>
+            </tr>
+          </thead>
+          <tbody id="truth-tbody">
+            <tr><td colspan="8" style="color:var(--muted);">Waiting for Day 001 run...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Full Suite + GPU Benchmark Panels -->
+    <div class="grid">
+      <div class="card">
+        <h2>🧪 Full Repository Test Suite (<code>pytest -v</code>)</h2>
+        <div id="pytest-results" style="color:var(--muted); font-size:0.86rem;">
+          Click <strong>Run Full Suite (pytest -v)</strong> to verify all 4 RTL testbenches, RV32I SoC firmware, PQC NTT, and HFT checks.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚡ GPU CUDA Benchmarks (RTX / Google T4)</h2>
+        <div id="gpu-results" style="color:var(--muted); font-size:0.86rem;">
+          Click <strong>Run GPU CUDA Benchmarks</strong> to measure 8,192×256-pt Kyber NTT &amp; 500k-path Monte Carlo VaR on your GPU.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📜 Raw Simulation Log</h2>
+      <pre id="raw-log">Initializing...</pre>
+    </div>
+  </div>
+
+  <script>
+    let lastVcd = null;
+
+    function setStatus(msg) {
+      document.getElementById("status-pill").textContent = msg;
+    }
+
+    async function loadOverview() {
+      const res = await fetch("/api/overview");
+      const data = await res.json();
+      const badges = document.getElementById("env-badges");
+      badges.innerHTML = `
+        <span class="badge ${data.iverilog_available ? 'ok' : ''}">iverilog: ${data.iverilog_available ? 'READY' : 'MISSING'}</span>
+        <span class="badge ${data.gtkwave_available ? 'ok' : ''}">GTKWave: ${data.gtkwave_available ? 'READY' : 'N/A'}</span>
+        <span class="badge ${data.cuda_available ? 'ok' : ''}">GPU: ${data.gpu_name}</span>
+        <span class="badge ok">Day Folders: ${data.day_folders.length}</span>
+      `;
+      document.getElementById("gpu-name-kpi").textContent = data.gpu_name.replace("NVIDIA GeForce ", "");
+      document.querySelector("#tracker-kpis .kpi:nth-child(2) .val").textContent =
+        data.day_folders.map(d => d.name).join(", ") || "0";
+    }
+
+    async function runDay1() {
+      const btn = document.getElementById("btn-day1");
+      btn.disabled = true;
+      setStatus("Running Day 001 (iverilog + Golden + GPU check)...");
+      try {
+        const res = await fetch("/api/run/day1", { method: "POST" });
+        const data = await res.json();
+        document.getElementById("raw-log").textContent = data.stdout || data.error || "";
+
+        const kpis = document.getElementById("day1-kpis").querySelectorAll(".val");
+        kpis[0].textContent = data.ok ? "PASS" : "FAIL";
+        kpis[0].className = "val " + (data.ok ? "pass" : "fail");
+        kpis[1].textContent = `final=${data.golden.final_count}, ovf=${data.golden.overflows}`;
+        kpis[1].className = "val pass";
+        kpis[2].textContent = `${data.gpu_latency.hw_latency_ns_mean} ns (std ${data.gpu_latency.hw_jitter_ns_std})`;
+        kpis[3].textContent = `${data.gpu_latency.sw_latency_ns_p99} ns p99`;
+
+        const leakEl = document.querySelector("#tracker-kpis .kpi:nth-child(1) .val");
+        leakEl.textContent = `${data.gpu_latency.pqc_timing_leakage_std_cycles} cycles`;
+        leakEl.className = "val pass";
+
+        const tbody = document.getElementById("truth-tbody");
+        tbody.innerHTML = data.rows.map(r => `
+          <tr>
+            <td>${r.time}</td><td>${r.rst_n}</td><td>${r.en}</td><td>${r.load}</td>
+            <td>${r.clear}</td><td><strong>${r.count}</strong></td><td>${r.overflow}</td>
+            <td style="color:#86efac;">${r.event}</td>
+          </tr>
+        `).join("");
+
+        lastVcd = data.vcd;
+        renderWaveform();
+        setStatus(data.ok ? "Day 001 Verified PASS" : "Day 001 FAILED");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderWaveform() {
+      const wrap = document.getElementById("wave-wrap");
+      if (!lastVcd || !lastVcd.signals || lastVcd.signals.length === 0) {
+        wrap.innerHTML = "<div style='color:var(--muted);padding:16px;'>No VCD signals loaded.</div>";
+        return;
+      }
+      const zoom = parseFloat(document.getElementById("zoom-slider").value || "1.5");
+      const endT = Math.max(lastVcd.end_time || 1, 1);
+      const labelW = 140;
+      const plotW = Math.max(720, Math.round(720 * zoom));
+      const rowH = 38;
+      const topPad = 24;
+      const totalH = topPad + lastVcd.signals.length * rowH + 12;
+      const xOf = t => labelW + (t / endT) * (plotW - 20);
+
+      document.getElementById("wave-meta").textContent =
+        `Timescale: ${lastVcd.timescale} · End: ${endT} · Signals: ${lastVcd.signals.length}`;
+
+      let svg = `<svg width="${labelW + plotW}" height="${totalH}" xmlns="http://www.w3.org/2000/svg">`;
+      // Grid lines
+      for (let g = 0; g <= 10; g++) {
+        const gt = Math.round((endT * g) / 10);
+        const gx = xOf(gt);
+        svg += `<line x1="${gx}" y1="${topPad}" x2="${gx}" y2="${totalH}" stroke="#1e293b" stroke-width="1"/>`;
+        svg += `<text x="${gx}" y="15" fill="#64748b" font-size="10" text-anchor="middle">${gt}</text>`;
+      }
+
+      lastVcd.signals.forEach((sig, idx) => {
+        const yTop = topPad + idx * rowH + 6;
+        const yBot = yTop + 24;
+        const yMid = (yTop + yBot) / 2;
+        svg += `<text x="10" y="${yMid + 4}" fill="#cbd5e1" font-size="12" font-family="monospace">${sig.name}${sig.width > 1 ? '['+(sig.width-1)+':0]' : ''}</text>`;
+
+        const ev = sig.events;
+        if (!ev || ev.length === 0) return;
+
+        if (sig.width === 1) {
+          let d = "";
+          let prevY = yBot;
+          ev.forEach((p, k) => {
+            const x = xOf(p.t);
+            const y = (p.raw === "1") ? yTop : yBot;
+            if (k === 0) {
+              d += `M ${x} ${y} `;
+            } else {
+              d += `L ${x} ${prevY} L ${x} ${y} `;
+            }
+            prevY = y;
+          });
+          d += `L ${xOf(endT)} ${prevY}`;
+          const color = sig.name === "overflow" ? "#f59e0b" : (sig.name === "clk" ? "#38bdf8" : "#22c55e");
+          svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+        } else {
+          // Multi-bit bus segments
+          for (let k = 0; k < ev.length; k++) {
+            const t0 = ev[k].t;
+            const t1 = (k + 1 < ev.length) ? ev[k + 1].t : endT;
+            const x0 = xOf(t0);
+            const x1 = xOf(t1);
+            if (x1 - x0 < 1) continue;
+            svg += `<rect x="${x0}" y="${yTop}" width="${x1 - x0}" height="${yBot - yTop}" rx="3" fill="#1e293b" stroke="#a78bfa" stroke-width="1.2"/>`;
+            if (x1 - x0 > 24) {
+              svg += `<text x="${(x0 + x1) / 2}" y="${yMid + 4}" fill="#e9d5ff" font-size="11" font-family="monospace" text-anchor="middle">${ev[k].label}</text>`;
+            }
+          }
+        }
+      });
+
+      svg += `</svg>`;
+      wrap.innerHTML = svg;
+    }
+
+    async function runPytest() {
+      const btn = document.getElementById("btn-pytest");
+      btn.disabled = true;
+      setStatus("Running full pytest suite (iverilog RTL + RV32I SoC + GPU)...");
+      try {
+        const res = await fetch("/api/run/pytest", { method: "POST" });
+        const data = await res.json();
+        document.getElementById("raw-log").textContent = data.stdout + "\n" + (data.stderr || "");
+        const box = document.getElementById("pytest-results");
+        const passed = data.tests.filter(t => t.status === "PASSED").length;
+        box.innerHTML = `<div style="margin-bottom:8px;font-weight:700;color:${data.ok ? 'var(--green)' : 'var(--red)'};">
+          ${passed}/${data.tests.length} Tests Passed
+        </div>` + data.tests.map(t => `
+          <div class="test-item">
+            <span>${t.name}</span>
+            <span class="${t.status === 'PASSED' ? 'tag-pass' : 'tag-fail'}">${t.status}</span>
+          </div>
+        `).join("");
+        setStatus(data.ok ? `pytest: ${passed}/${data.tests.length} PASSED` : "pytest had failures");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runGpu() {
+      const btn = document.getElementById("btn-gpu");
+      btn.disabled = true;
+      setStatus("Running CUDA PQC NTT & HFT Monte Carlo VaR benchmarks...");
+      try {
+        const res = await fetch("/api/run/gpu", { method: "POST" });
+        const data = await res.json();
+        const pqc = data.pqc_ntt_gpu;
+        const hft = data.hft_quant_gpu;
+        document.getElementById("gpu-results").innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="label">PQC NTT (8,192×256)</div><div class="val pass">${pqc.gpu_ms} ms (${pqc.speedup_x}×)</div></div>
+            <div class="kpi"><div class="label">NTT Throughput</div><div class="val">${pqc.throughput_m_butterflies_per_sec} M BF/s</div></div>
+            <div class="kpi"><div class="label">HFT MC VaR (500k paths)</div><div class="val pass">${hft.monte_carlo_var_gpu.elapsed_ms} ms (${hft.monte_carlo_speedup_x}×)</div></div>
+            <div class="kpi"><div class="label">99% VaR / CVaR</div><div class="val">$${hft.monte_carlo_var_gpu.var_99_usd} / $${hft.monte_carlo_var_gpu.cvar_99_usd}</div></div>
+          </div>
+        `;
+        document.getElementById("raw-log").textContent = JSON.stringify(data, null, 2);
+        setStatus("GPU CUDA Benchmarks Complete");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (async () => {
+      await loadOverview();
+      await runDay1();
+    })();
+  </script>
+</body>
+</html>
