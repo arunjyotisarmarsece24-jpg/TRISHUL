@@ -1,59 +1,78 @@
-# 🔱 TRISHUL — 30-Day Billion-Dollar ECE / VLSI Engineering Plan
+# 🔱 TRISHUL — Complete 30-Day Step-by-Step ECE / VLSI Master Plan
 
-> **Rule of TRISHUL:** Do **one focused day at a time** — never everything at once. Every day solves one concrete piece of a billion-dollar hardware problem from **RTL → Simulation → GPU Co-Verification → FPGA → Cadence Virtuoso / ASIC**, and finishes with a clean daily GitHub commit.
+> **Rule of TRISHUL:** Build **one verified block per day** (never everything all at once). Every single day includes **exact output checks** (RTL truth-table + GTKWave `.vcd` waveform + Python/GPU golden parity) so you can verify your work 100% on your laptop or Google Colab T4 without physical hardware yet.
 
 ---
 
-## First: The Billion-Dollar Industry Problems an ECE/VLSI Engineer Solves
+## How All Domains Unite Into One Billion-Dollar Silicon Architecture
 
-| Industry & Market Scale | The Billion-Dollar Problem | How an ECE / VLSI Engineer Solves It End-to-End |
+| Domain | Billion-Dollar Problem | How Your ECE / VLSI Hardware Solves It |
 | :--- | :--- | :--- |
-| **1. High-Frequency Trading (HFT) & Market Infrastructure** ($10B+ / yr alpha & compliance) | Software trading stacks take `10–50 µs` over OS/NICs. In electronic markets, **nanoseconds decide who gets filled** — and one runaway bug ("fat-finger" order) can wipe out $400M+ in minutes (SEC Rule 15c3-5). | Build deterministic **1-cycle (`10 ns` @ 100 MHz) hardware timestampers**, multiplier-free **Q16.16 fixed-point alpha filters**, and **hardware pre-trade risk firewalls** directly in FPGA/ASIC RTL. |
-| **2. Cybersecurity & Post-Quantum Cryptography (PQC)** ($20B+ global quantum-safe migration) | Quantum computers (Shor's algorithm) break RSA/ECC. Software PQC is too slow for line-rate TLS/trading links and leaks secret keys through **cache/branch timing side channels**. | Design **constant-time Barrett modular multipliers & NTT butterflies** (`q = 3329`, ML-KEM/Kyber), hardware **LFSR/RO-TRNG entropy sources**, **PUF device keys**, and **BIST** fault detectors. |
-| **3. Custom RISC-V SoCs & SmartNIC / DPU Control Planes** | Fixed-function ASICs lack flexibility when exchange protocols or crypto standards evolve. | Pair a bare-metal **RISC-V (`RV32I`) processor** with MMIO / custom-ISA cryptographic and HFT accelerators so firmware can reconfigure risk limits and key schedules on the fly. |
-| **4. GPU CUDA (RTX / Google Colab T4) Co-Verification & Quant Research** | Before buying an FPGA or taping out silicon, you need **millions of parallel test vectors**, strategy backtests, and Monte Carlo risk simulations. | Use **PyTorch CUDA** (local RTX GPU or free **Google Colab T4**) for **batched NTT throughput**, **strategy parameter sweeps**, and **Monte Carlo VaR** that verify bit-exact parity against RTL. |
-| **5. FPGA (Spartan-7) → Cadence Virtuoso / ASIC GDSII** | RTL simulation alone doesn't prove Fmax, power, area, PVT corners, or analog entropy quality. | Synthesize on **Xilinx Spartan-7 (Vivado)**, then design analog/mixed-signal **Ring-Oscillator TRNGs, Arbiter PUFs, and 6T SRAM arrays in Cadence Virtuoso** for full-chip GDSII. |
+| **1. Post-Quantum & Quantum Computation (NTT + ML-KEM + QKD)** | Quantum computers (Shor/Grover) break RSA/ECC. Real-time links need quantum-safe key exchange and QKD post-processing. | **NTT Butterfly & 256-pt PolyMul (`q=3329`)**, **Keccak/SHAKE256**, **ML-KEM-768 KeyGen/Encaps/Decaps**, **QKD Privacy Amplification (NTT-Toeplitz)**, plus **GPU quantum-threat simulator**. |
+| **2. White-Hat Hardware Security (Red-Team vs Blue-Team)** | Hackers exploit timing channels, power glitches (DPA/FI), spoofed packets, and hardware Trojans. | **White-hat attack benches** (timing/power/glitch/spoof attacks) paired with **constant-time RTL, 1st-order arithmetic masking, LFSR/RO-TRNG, PUF, and MISR BIST**. *(Also supports ML-DSA/SHA3 cryptographic provenance attestation).* |
+| **3. HFT Quantitative Finance ($10B+ Low-Latency Trading)** | Software stacks suffer `10–50 µs` OS jitter and "fat-finger" order risks. | **1-cycle (`10 ns` @ 100 MHz) hardware timestamper**, **Q16.16 dual-EMA alpha filter**, **4-gate pre-trade risk firewall**, and **GPU Monte Carlo VaR**. |
+| **4. Neuromorphic Hardware (Spiking Neural Networks)** | Conventional CPUs waste power polling idle streams and miss sub-microsecond intrusion/quote-stuffing patterns. | **Event-driven Leaky Integrate-and-Fire (LIF) SNN core in RTL + GPU** detecting **HFT spoofing & cyber anomalies** in real time via spikes. |
+| **5. RISC-V (`RV32I`) SoC + GPU T4 + Spartan-7 + Cadence Virtuoso** | Control firmware + massive parallel verification + FPGA prototyping + custom silicon signoff. | **RV32I CPU** orchestrating all MMIO engines → **PyTorch CUDA (RTX / Colab T4)** golden co-verification → **Vivado Spartan-7** → **Cadence Virtuoso RO-TRNG, 6T SRAM & GDSII**. |
 
 ---
 
-## Day-by-Day Roadmap (Days 1–30)
+## Step-by-Step 30-Day Schedule (With Daily Output Checks)
 
-> **Note:** The top-level `rtl/`, `gpu/`, `sw/`, `fpga/`, and `asic_virtuoso/` folders in this repo serve as the **Target Reference Blueprint**. In `day-by-day/`, we build and master **one module per day from scratch**:
+### Week 1 — Core VLSI Primitives & White-Hat Foundations
+- **Day 001 (`day-001-counter/`) — DONE TODAY:** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & Constant-Time PQC Watchdog)
+  - *Check Output:* Cycle-by-cycle RTL table (`clk, rst_n, en, load, clear, count, overflow`) + GTKWave `tb_param_counter.vcd` + GPU jitter scorecard
+- **Day 002:** Fixed-Point `Q16.16` Arithmetic & Overflow Saturation Unit (HFT precision without FPU area)
+  - *Check Output:* Exact bit-vector comparison against Python `FixedPoint` for +/-/saturation edge cases
+- **Day 003:** Single-Cycle HFT Pre-Trade Risk Firewall (Auth/Kill, Max Qty, Position Limit, Price Collar)
+  - *Check Output:* 6-scenario audit log showing `ALLOW` vs `REJECT` reason bitmask `[3:0]`
+- **Day 004:** Multiplier-Free Dual-EMA Alpha Filter (`>>> 2`, `>>> 4` shift-add HFT signal generator)
+  - *Check Output:* Bit-exact `fast_ema_q16`, `slow_ema_q16`, and `BUY/SELL/HOLD` vs Python golden model
+- **Day 005:** Modular Adder & Subtractor (`q = 3329` for ML-KEM / NTT)
+  - *Check Output:* 1,000 randomized boundary checks `(a±b) mod 3329` with zero overflow
+- **Day 006:** Constant-Time Barrett Modular Multiplier (`mu = 5039`, division-free)
+  - *Check Output:* Exhaustive corner pairs `(3328×3328)` + constant-cycle timing proof
+- **Day 007:** Galois LFSR Entropy Whitener & MISR BIST Fault Signature Engine
+  - *Check Output:* Deterministic 32-bit BIST signature & injected bit-flip fault detection
 
-### Week 1 — VLSI Core Primitives for HFT & Cybersecurity
-- **Day 001 (`day-001-counter/`) — DONE TODAY:** Parameterized Synchronous Counter (`10 ns` HFT Cycle Timestamper & PQC Constant-Time Latency Watchdog) + `iverilog` TB + Python/GPU Check
-- **Day 002:** Fixed-Point `Q16.16` Arithmetic & Overflow Saturation Unit (HFT Price/Size Precision without Floating-Point Area)
-- **Day 003:** Single-Cycle HFT Pre-Trade Risk Firewall (Max Qty, Position Limit, Price Collar, Auth/Kill Gate)
-- **Day 004:** Multiplier-Free Dual-EMA Alpha Filter (`>>> 2`, `>>> 4` Shift-Add Pipeline)
-- **Day 005:** Modular Adder & Subtractor (`q = 3329` for ML-KEM / CRYSTALS-Kyber)
-- **Day 006:** Constant-Time Barrett Modular Multiplier (`mu = 5039`, division-free DSP48E1 datapath)
-- **Day 007:** 32-bit Galois LFSR Entropy Whitener & MISR BIST Signature Checker
+### Week 2 — NTT, Full Quantum Security, White-Hat Attacks & Neuromorphic SNN
+- **Day 008:** Reconfigurable Cooley-Tukey / Gentleman-Sande **NTT Butterfly** (`2`-cycle constant-time)
+  - *Check Output:* Forward & inverse butterfly parity + white-hat timing-attack variance check (`std == 0.0`)
+- **Day 009:** Full **256-Point Hardware NTT Engine** (Twiddle ROM + Ping-Pong BRAM + Bit-Reverse FSM)
+  - *Check Output:* Full 256-coeff `INTT(NTT(poly)) == poly` in RTL simulation
+- **Day 010:** **Keccak-f[1600] / SHAKE256** Hardware Core (for ML-KEM XOF & SHA3 Provenance/NFT Hashing)
+  - *Check Output:* Exact match against NIST FIPS 202 / Python `hashlib.shake_256` test vectors
+- **Day 011:** **Full ML-KEM-768** Pipeline (CBD Sampler + Compress/Decompress + `KeyGen/Encaps/Decaps` + AES-256-GCM Order Seal)
+  - *Check Output:* Alice & Bob derive identical 256-bit shared key & decrypt authenticated HFT packet
+- **Day 012:** **White-Hat Side-Channel & Fault Lab** (Simulated Timing/DPA Leakage + 1st-Order Arithmetic Masking + Glitch Alarm)
+  - *Check Output:* Unmasked vs Masked Hamming-weight leakage correlation drop + BIST tamper zeroization
+- **Day 013:** **Neuromorphic LIF Spiking Neural Network (SNN) Core** in RTL + Python (Cyber Intrusion & HFT Spoof Detector)
+  - *Check Output:* Membrane potential `V[t]` trace & spike accuracy on normal vs quote-stuffing / attack bursts
+- **Day 014:** **Quantum Computation & QKD Lab** on GPU (Grover/Shor Security Estimator + BB84 Sifting + NTT-Toeplitz Privacy Amplification)
+  - *Check Output:* Quantum bit-error rate (QBER), extracted secure key rate, and `O(N log N)` Toeplitz speedup
 
-### Week 2 — Accelerators & GPU CUDA (T4 / RTX) Co-Verification
-- **Day 008:** Reconfigurable Cooley-Tukey / Gentleman-Sande NTT Butterfly (`2`-cycle constant-time pipeline)
-- **Day 009:** Bit-Reversal Address Generator & Dual-Port BRAM Twiddle ROM
-- **Day 010:** Google Colab T4 / RTX CUDA Batched 256-pt Kyber NTT Golden Model & Benchmark
-- **Day 011:** GPU CUDA HFT Order-Book Imbalance Sweep & 500k-Path Monte Carlo VaR
-- **Day 012:** 256-Point Polynomial Multiplier Integration & Timing Side-Channel Audit
-- **Day 013:** Streaming Binary Market-Feed (ITCH-style) Packet Parser FSM
-- **Day 014:** Crypto-Authenticated HFT Order Gate (PQC Session Auth + Pre-Trade Risk Fusion)
+### Week 3 — GPU CUDA (RTX / Colab T4) & RISC-V (`RV32I`) SoC
+- **Day 015:** GPU CUDA (Colab T4 / RTX) Batched 256-pt NTT + PolyMul Benchmark
+  - *Check Output:* Speedup (`×`), butterflies/sec, and `torch.equal == True` vs CPU/RTL
+- **Day 016:** GPU CUDA HFT Order-Book Sweep + 500k-Path Monte Carlo VaR + Neuromorphic Batch Inference
+  - *Check Output:* VaR 99%, CVaR, Sharpe ratio, and GPU vs CPU timing report
+- **Day 017:** RISC-V `RV32I` Register File (`x0=0`) & Instruction/Immediate Decoder
+  - *Check Output:* Decoder unit testbench verifying R/I/S/B/U/J formats
+- **Day 018:** RISC-V `RV32I` ALU + Branch Unit + Multi-Cycle Control FSM + 4 KB BRAM
+  - *Check Output:* Basic RV32I arithmetic/branch/memory test program passes
+- **Day 019:** Unified MMIO SoC Bus (`Sys/BIST`, `NTT/PQC`, `HFT Risk`, `Neuromorphic SNN`)
+  - *Check Output:* RV32I firmware reads/writes all 4 peripheral blocks cleanly
+- **Day 020:** Custom RISC-V `CUSTOM-0` Accelerator Opcode + White-Hat Spoofed-Packet Penetration Test
+  - *Check Output:* Blue-team SoC blocks unauthenticated/malformed attack packet and logs tamper alert
+- **Day 021:** Full SoC + CI Integration Signoff (`pytest` + GitHub Actions)
+  - *Check Output:* Green CI run across all RTL testbenches + Python/GPU tests
 
-### Week 3 — Custom RISC-V (`RV32I`) Processor & SoC Integration
-- **Day 015:** `RV32I` Register File (`x0` hardwired zero) & Immediate Generator
-- **Day 016:** `RV32I` ALU & Signed/Unsigned Branch Comparator
-- **Day 017:** Multi-Cycle Fetch / Execute / Memory FSM & 4 KB BRAM
-- **Day 018:** 32-bit MMIO Bus Decoder (`0x1000` Sys/BIST, `0x2000` PQC, `0x3000` HFT)
-- **Day 019:** Python `RV32I` Mini-Assembler & Bare-Metal Firmware
-- **Day 020:** Custom RISC-V `CUSTOM-0` Instruction Extension (1-cycle accelerator dispatch)
-- **Day 021:** End-to-End SoC Verification & GitHub Actions CI Signoff
-
-### Week 4 — Xilinx Spartan-7 FPGA & Cadence Virtuoso ASIC Flow
-- **Day 022:** Spartan-7 XDC Constraints & 100 MHz Clocking Plan
-- **Day 023:** Vivado Non-Project Synthesis, LUT/FF/DSP48/BRAM & Fmax Optimization
+### Week 4 — Xilinx Spartan-7 FPGA & Cadence Virtuoso Custom IC / GDSII
+- **Day 022:** Xilinx Spartan-7 XDC Constraints & 100 MHz Clocking Plan
+- **Day 023:** Vivado Synthesis, LUT/FF/DSP48/BRAM Utilization & Timing Closure
 - **Day 024:** UART/SPI Host Telemetry Bridge for Live FPGA Hardware-in-the-Loop
-- **Day 025:** Cadence Virtuoso — 5-Stage Ring Oscillator TRNG (Spectre Transient & Jitter)
+- **Day 025:** Cadence Virtuoso — 5-Stage Ring Oscillator TRNG (Spectre Transient & Phase Jitter)
 - **Day 026:** Current-Starved RO-TRNG PVT Corners (`TT/FF/SS`) & Monte Carlo Mismatch
 - **Day 027:** 6T SRAM Cell & Arbiter PUF Schematic + Static Noise Margin (SNM) in Virtuoso
-- **Day 028:** Custom 6T SRAM Twiddle-Factor Array Layout, DRC & LVS in Virtuoso
+- **Day 028:** Custom 6T SRAM Twiddle Array Layout, DRC & LVS in Virtuoso
 - **Day 029:** OpenLane / Cadence Genus RTL-to-GDSII Synthesis & Static Timing Analysis (STA)
-- **Day 030:** Final GDSII Signoff, Power/DPA Side-Channel Report & Resume Portfolio Release
+- **Day 030:** Full-Chip Signoff, DPA/Power Report & Resume Portfolio Release
