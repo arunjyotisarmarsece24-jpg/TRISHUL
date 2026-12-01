@@ -1,0 +1,39 @@
+# Simulation & waveform artifacts
+*.vvp
+*.vcd
+*.fst
+*.lxt2
+*.ghw
+sim_build/
+build/
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Vivado / FPGA / ASIC tool outputs
+*.jou
+*.log
+*.str
+.Xil/
+vivado*.pb
+*.dcp
+*.bit
+*.rpt
+
+# Cadence Virtuoso / Spectre outputs
+*.raw/
+*.ahdlSimDB/
+CDS.log*
+panic.log
+*.oa.cdslck
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,89 +1,36 @@
-# 🔱 TRISHUL
-
-## Trusted Reconfigurable Integrated Security Hardware Unit for Lattice Cryptography
-
-TRISHUL is an open-source hardware research project focused on developing a
-reconfigurable security-oriented compute architecture, beginning with a
-Spartan-7 FPGA prototype and progressing toward ASIC-ready RTL.
-
----
+# 🔱 TRISHUL Roadmap
 
 ## Vision
-
-Build a complete hardware research journey:
-
-**Concept → Architecture → RTL → Verification → FPGA → Benchmarking → Research → ASIC**
+Build a resume-grade, reproducible research platform spanning:
+**RTL Simulation → RISC-V SoC → Cybersecurity (PQC) → HFT Quant → GPU CUDA (RTX / Colab T4) → Xilinx Spartan-7 FPGA → Cadence Virtuoso / ASIC GDSII**
 
 ---
 
-## Primary Hardware Platform
+## Phase Milestones
 
-- FPGA: Xilinx Spartan-7
-- HDL: SystemVerilog
-- FPGA Toolchain: AMD/Xilinx Vivado
-- Verification: RTL simulation + Python reference models
-- Future ASIC Flow: Open-source RTL-to-GDSII flow
+### Phase 1 — Digital RTL & RISC-V SoC Baseline (Completed)
+- [x] Day 001: Parameterized synchronous counter (`param_counter.sv`) + `iverilog` self-checking testbench
+- [x] Day 002: Synthesizable RV32I RISC-V core (`trishul_rv32i_core.sv`) + unified MMIO SoC (`trishul_soc_top.sv`)
+- [x] Constant-time Barrett modular arithmetic & CT/GS NTT butterfly (`q = 3329`)
+- [x] Single-cycle Q16.16 HFT dual-EMA alpha & 4-gate pre-trade risk firewall
+- [x] Galois LFSR + MISR BIST signature checker + GitHub Actions CI
 
----
+### Phase 2 — GPU Acceleration (RTX & Google Colab T4) (Active)
+- [x] Batched 256-pt Kyber NTT on CUDA (`gpu/pqc_ntt_gpu.py`)
+- [x] Vectorized HFT strategy sweep & 500k-path Monte Carlo VaR on CUDA (`gpu/hft_quant_gpu.py`)
+- [x] Google Colab T4 notebook (`notebooks/TRISHUL_T4_GPU_Lab.ipynb`)
+- [ ] Custom CUDA C++/Triton kernel for fused 256-pt NTT shared-memory stages & LOB order-book matching
 
-## Core Research Direction
+### Phase 3 — Advanced Hardware Architecture (Daily Increments)
+- [ ] Full 256-coefficient polynomial NTT memory-mapped SRAM bank & DMA for RV32I
+- [ ] Masked / dual-rail side-channel countermeasure + SHAKE/Keccak sponge or AES-GCM order authentication
+- [ ] ITCH/FIX binary market-feed parser + hardware tick-to-trade timestamping
 
-TRISHUL will investigate resource-efficient and reconfigurable hardware
-architectures for lattice-based cryptographic computation.
+### Phase 4 — Xilinx Spartan-7 FPGA Deployment
+- [ ] Vivado synthesis & timing closure at 100 MHz (`fpga/spartan7/synth_spartan7.tcl`)
+- [ ] UART / SPI host telemetry bridge + on-board BIST LED status on Spartan-7
 
-The initial research direction will focus on:
-
-- Modular arithmetic
-- Polynomial arithmetic
-- Number Theoretic Transform (NTT)
-- Reconfigurable butterfly architectures
-- Memory-efficient datapaths
-- Hardware verification
-- Built-In Self-Test (BIST)
-- FPGA resource/throughput optimization
-- ASIC migration
-
----
-
-## Development Philosophy
-
-Every development day produces a visible engineering artifact.
-
-Each daily milestone follows:
-
-1. Learn
-2. Design
-3. Implement
-4. Verify
-5. Measure
-6. Document
-7. Commit
-
----
-
-## Long-Term Architecture
-
-```text
-                    TRISHUL
-                       │
-              Reconfigurable
-              Security Fabric
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-        ▼              ▼              ▼
-   Modular Math      NTT/PQC         BIST
-        │              │              │
-        └──────────────┼──────────────┘
-                       │
-                       ▼
-                  Spartan-7
-                       │
-                       ▼
-               FPGA Benchmarking
-                       │
-                       ▼
-                 ASIC Migration
-                       │
-                       ▼
-                    GDSII
+### Phase 5 — Cadence Virtuoso & ASIC Flow
+- [ ] Current-starved Ring Oscillator TRNG transient + PVT/Monte-Carlo jitter in Cadence Spectre
+- [ ] Custom 6T SRAM twiddle-factor array & Arbiter PUF schematic/layout/DRC/LVS/PEX in Virtuoso
+- [ ] RTL-to-GDSII physical design & signoff

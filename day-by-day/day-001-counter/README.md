@@ -23,3 +23,10 @@ Synthesis
 Measurement
       ↓
 Documentation
+```
+
+### Completed Implementation & Verification
+- **RTL:** [`rtl/common/param_counter.sv`](../../rtl/common/param_counter.sv) (reused across the SoC cycle timer)
+- **Testbench:** [`tb_param_counter.sv`](./tb_param_counter.sv)
+- **Verified Checks:** Synchronous active-low reset, count enable, hold when disabled, parallel load (`254`), overflow assertion at `255`, wrap-around (`255 -> 0`), and synchronous clear.
+- **Simulation:** `PASS: tb_param_counter all checks passed!` via `iverilog -g2012 -Wall` & `vvp`.

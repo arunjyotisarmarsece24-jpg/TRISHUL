@@ -1,0 +1,24 @@
+// Cadence Spectre Starter Netlist: 5-Stage Ring Oscillator Entropy Cell
+// Replace generic MOS models with your foundry PDK (e.g., gpdk045 / sky130)
+simulator lang=spectre
+global 0
+
+parameters vdd=1.0 wp=240n wn=120n lmin=45n cload=2f
+
+Vdd (vdd 0) vsource dc=vdd
+
+subckt inv_stage (in out vdd gnd)
+    // Generic behavioral inverter template — swap with PDK nmos/pmos in Virtuoso ADE
+    Mp (out in vdd vdd) mos_p w=wp l=lmin
+    Mn (out in gnd gnd) mos_n w=wn l=lmin
+    Cl (out gnd) capacitor c=cload
+ends inv_stage
+
+X1 (n5 n1 vdd 0) inv_stage
+X2 (n1 n2 vdd 0) inv_stage
+X3 (n2 n3 vdd 0) inv_stage
+X4 (n3 n4 vdd 0) inv_stage
+X5 (n4 n5 vdd 0) inv_stage
+
+ic n1=0
+tran1 tran stop=20n errpreset=conservative
