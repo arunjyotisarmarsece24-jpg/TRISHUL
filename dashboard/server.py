@@ -167,4 +167,63 @@ def create_app() -> Flask:
         hft = benchmark_hft_gpu()
         return jsonify({"ok": True, "pqc_ntt_gpu": pqc, "hft_quant_gpu": hft})
 
+    @app.post("/api/run/soc")
+    def run_soc():
+        if shutil.which("iverilog") is None or shutil.which("vvp") is None:
+            return jsonify({"ok": False, "error": "iverilog/vvp not found in PATH"}), 500
+
+        sims = [
+            (
+                "PQC NTT & BIST",
+                ["rtl/crypto/mod_arith.sv", "rtl/crypto/ntt_butterfly.sv", "rtl/crypto/lfsr_trng_bist.sv", "rtl/tb/tb_mod_ntt.sv"],
+            ),
+            (
+                "HFT Risk Engine",
+                ["rtl/hft/hft_order_risk_engine.sv", "rtl/tb/tb_hft_engine.sv"],
+            ),
+            (
+                "RISC-V SoC End-to-End",
+                [
+                    "rtl/common/param_counter.sv",
+                    "rtl/crypto/mod_arith.sv",
+                    "rtl/crypto/ntt_butterfly.sv",
+                    "rtl/crypto/lfsr_trng_bist.sv",
+                    "rtl/hft/hft_order_risk_engine.sv",
+                    "rtl/riscv/trishul_rv32i_core.sv",
+                    "rtl/riscv/trishul_soc_top.sv",
+                    "rtl/tb/tb_trishul_soc.sv",
+                ],
+            ),
+        ]
+
+        results = []
+        all_ok = True
+        with tempfile.TemporaryDirectory() as tmp:
+            for idx, (label, srcs) in enumerate(sims):
+                vvp_file = Path(tmp) / f"sim_{idx}.vvp"
+                comp = subprocess.run(
+                    ["iverilog", "-g2012", "-Wall", "-o", str(vvp_file)] + srcs,
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if comp.returncode != 0:
+                    all_ok = False
+                    results.append({"name": label, "ok": False, "output": comp.stderr or comp.stdout})
+                    continue
+                sim = subprocess.run(
+                    ["vvp", str(vvp_file)],
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                ok = (sim.returncode == 0) and ("PASS:" in sim.stdout) and ("FAIL:" not in sim.stdout)
+                if not ok:
+                    all_ok = False
+                results.append({"name": label, "ok": ok, "output": sim.stdout.strip()})
+
+        return jsonify({"ok": all_ok, "simulations": results})
+
     return app

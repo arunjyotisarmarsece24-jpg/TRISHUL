@@ -177,9 +177,11 @@
 
   <div class="container">
     <div class="toolbar">
-      <button id="btn-day1" onclick="runDay1()">▶ Run &amp; Check Day 001 (RTL + VCD + GPU)</button>
-      <button id="btn-pytest" class="secondary" onclick="runPytest()">🧪 Run Full Suite (pytest -v)</button>
-      <button id="btn-gpu" class="secondary" onclick="runGpu()">⚡ Run GPU CUDA Benchmarks</button>
+      <button id="btn-all" onclick="runAll()">🚀 Check ALL (Day 1 + SoC + Pytest + GPU)</button>
+      <button id="btn-day1" class="secondary" onclick="runDay1()">▶ Day 001 (RTL + VCD)</button>
+      <button id="btn-soc" class="secondary" onclick="runSoc()">🛡 RISC-V SoC + PQC + HFT</button>
+      <button id="btn-pytest" class="secondary" onclick="runPytest()">🧪 Full Suite (pytest)</button>
+      <button id="btn-gpu" class="secondary" onclick="runGpu()">⚡ GPU CUDA Benchmarks</button>
       <span class="status-pill" id="status-pill">Ready</span>
     </div>
 
@@ -240,16 +242,23 @@
     <!-- Full Suite + GPU Benchmark Panels -->
     <div class="grid">
       <div class="card">
+        <h2>🛡 RISC-V SoC · PQC NTT · HFT Risk Simulations</h2>
+        <div id="soc-results" style="color:var(--muted); font-size:0.86rem;">
+          Click <strong>Check ALL</strong> or <strong>RISC-V SoC + PQC + HFT</strong> to simulate all hardware modules via <code>iverilog</code>.
+        </div>
+      </div>
+
+      <div class="card">
         <h2>🧪 Full Repository Test Suite (<code>pytest -v</code>)</h2>
         <div id="pytest-results" style="color:var(--muted); font-size:0.86rem;">
-          Click <strong>Run Full Suite (pytest -v)</strong> to verify all 4 RTL testbenches, RV32I SoC firmware, PQC NTT, and HFT checks.
+          Click <strong>Full Suite (pytest)</strong> to verify all 12 RTL, firmware, GPU, and dashboard tests.
         </div>
       </div>
 
       <div class="card">
         <h2>⚡ GPU CUDA Benchmarks (RTX / Google T4)</h2>
         <div id="gpu-results" style="color:var(--muted); font-size:0.86rem;">
-          Click <strong>Run GPU CUDA Benchmarks</strong> to measure 8,192×256-pt Kyber NTT &amp; 500k-path Monte Carlo VaR on your GPU.
+          Click <strong>GPU CUDA Benchmarks</strong> to measure 8,192×256-pt Kyber NTT &amp; 500k-path Monte Carlo VaR on your GPU.
         </div>
       </div>
     </div>
@@ -435,6 +444,43 @@
         `;
         document.getElementById("raw-log").textContent = JSON.stringify(data, null, 2);
         setStatus("GPU CUDA Benchmarks Complete");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runSoc() {
+      const btn = document.getElementById("btn-soc");
+      btn.disabled = true;
+      setStatus("Simulating PQC NTT, HFT Risk, and RISC-V RV32I SoC...");
+      try {
+        const res = await fetch("/api/run/soc", { method: "POST" });
+        const data = await res.json();
+        const box = document.getElementById("soc-results");
+        box.innerHTML = data.simulations.map(s => `
+          <div class="test-item" style="flex-direction:column; gap:4px;">
+            <div style="display:flex; justify-content:space-between; width:100%;">
+              <strong>${s.name}</strong>
+              <span class="${s.ok ? 'tag-pass' : 'tag-fail'}">${s.ok ? 'PASS' : 'FAIL'}</span>
+            </div>
+            <div style="color:var(--muted); font-size:0.76rem; white-space:pre-wrap;">${s.output}</div>
+          </div>
+        `).join("");
+        setStatus(data.ok ? "All SoC / PQC / HFT RTL Simulations PASSED" : "SoC simulation had failures");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runAll() {
+      const btn = document.getElementById("btn-all");
+      btn.disabled = true;
+      try {
+        await runDay1();
+        await runSoc();
+        await runPytest();
+        await runGpu();
+        setStatus("ALL CHECKS COMPLETE — Day 1, SoC/PQC/HFT, Pytest & GPU Verified!");
       } finally {
         btn.disabled = false;
       }

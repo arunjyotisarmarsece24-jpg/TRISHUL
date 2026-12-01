@@ -47,3 +47,9 @@ def test_dashboard_routes_and_day1_endpoint() -> None:
     assert d1["golden"]["final_count"] == 4
     assert len(d1["rows"]) >= 7
     assert len(d1["vcd"]["signals"]) > 0
+
+    r_soc = client.post("/api/run/soc")
+    assert r_soc.status_code == 200
+    soc = r_soc.get_json()
+    assert soc["ok"] is True
+    assert len(soc["simulations"]) == 3
