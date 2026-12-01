@@ -6,7 +6,20 @@
 
 ---
 
-## System Architecture
+## Day-by-Day Learning & Build Track (Start Here!)
+
+Rather than tackling the entire SoC on Day 1, TRISHUL is organized into a **30-Day Billion-Dollar ECE / VLSI Engineering Curriculum** ([`day-by-day/README.md`](./day-by-day/README.md)) — solving **one module per day** across HFT Quant, Cybersecurity/PQC, RISC-V, GPU CUDA (RTX / Colab T4), Spartan-7 FPGA, and Cadence Virtuoso:
+
+- **Today — Day 001 ([`day-by-day/day-001-counter/`](./day-by-day/day-001-counter/)):** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & PQC Constant-Time Watchdog)
+  ```powershell
+  cd day-by-day/day-001-counter
+  .\run_day1.ps1
+  ```
+- **Target Reference Blueprint:** Top-level [`rtl/`](./rtl/), [`sw/`](./sw/), [`gpu/`](./gpu/), [`fpga/`](./fpga/), and [`asic_virtuoso/`](./asic_virtuoso/) hold the verified target architecture you will assemble piece-by-piece across Days 2–30.
+
+---
+
+## System Architecture (Day 30 Target)
 
 ```text
                     +------------------------------------------+

@@ -44,7 +44,7 @@ def _run_iverilog(sources: List[str], out_name: str, tmp_path: Path) -> str:
 def test_day001_param_counter_rtl(tmp_path: Path) -> None:
     out = _run_iverilog(
         [
-            "rtl/common/param_counter.sv",
+            "day-by-day/day-001-counter/param_counter.sv",
             "day-by-day/day-001-counter/tb_param_counter.sv",
         ],
         "sim_day001",
