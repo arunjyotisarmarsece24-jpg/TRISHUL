@@ -6,18 +6,25 @@
 
 ---
 
+## Live RTL Waveform, Q16.16 Saturation & Latency Telemetry
+
+![TRISHUL Live Telemetry](docs/images/trishul_live_telemetry.gif)
+
+---
+
 ## Day-by-Day Learning & Build Track (Start Here!)
 
 Rather than tackling the entire SoC on Day 1, TRISHUL is organized into a **30-Day Billion-Dollar ECE / VLSI Engineering Curriculum** ([`day-by-day/README.md`](./day-by-day/README.md)) — solving **one module per day** across HFT Quant, Cybersecurity/PQC, RISC-V, GPU CUDA (RTX / Colab T4), Spartan-7 FPGA, and Cadence Virtuoso:
 
-- **Today — Day 001 ([`day-by-day/day-001-counter/`](./day-by-day/day-001-counter/)):** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & PQC Constant-Time Watchdog)
+- **Day 001 ([`day-by-day/day-001-counter/`](./day-by-day/day-001-counter/)):** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & PQC Constant-Time Watchdog)
+- **Day 002 ([`day-by-day/day-002-q16-fixed-point/`](./day-by-day/day-002-q16-fixed-point/)):** Constant-Time Signed `Q16.16` Fixed-Point RNE & Symmetric Saturation ALU (`1011/1011` RTL checks + RTX 4050 SQNR `95.09 dB`)
   ```powershell
   # Option A: Interactive Web Dashboard (live VCD waveform + truth table + GPU & pytest runner)
   python run_dashboard.py
 
-  # Option B: Terminal check for Day 001
-  cd day-by-day/day-001-counter
-  .\run_day1.ps1
+  # Option B: Terminal check for Day 002
+  cd day-by-day/day-002-q16-fixed-point
+  .\run_day2.ps1
   ```
 - **Target Reference Blueprint:** Top-level [`rtl/`](./rtl/), [`sw/`](./sw/), [`gpu/`](./gpu/), [`fpga/`](./fpga/), and [`asic_virtuoso/`](./asic_virtuoso/) hold the verified target architecture you will assemble piece-by-piece across Days 2–30.
 
