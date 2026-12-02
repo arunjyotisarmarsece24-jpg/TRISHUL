@@ -177,8 +177,9 @@
 
   <div class="container">
     <div class="toolbar">
-      <button id="btn-all" onclick="runAll()">🚀 Check ALL (Day 1 + SoC + Pytest + GPU)</button>
-      <button id="btn-day1" class="secondary" onclick="runDay1()">▶ Day 001 (RTL + VCD)</button>
+      <button id="btn-all" onclick="runAll()">🚀 Check ALL (Day 1 + Day 2 + SoC + Pytest + GPU)</button>
+      <button id="btn-day1" class="secondary" onclick="runDay1()">▶ Day 001 (Counter + VCD)</button>
+      <button id="btn-day2" class="secondary" onclick="runDay2()">▶ Day 002 (Q16.16 ALU + VCD)</button>
       <button id="btn-soc" class="secondary" onclick="runSoc()">🛡 RISC-V SoC + PQC + HFT</button>
       <button id="btn-pytest" class="secondary" onclick="runPytest()">🧪 Full Suite (pytest)</button>
       <button id="btn-gpu" class="secondary" onclick="runGpu()">⚡ GPU CUDA Benchmarks</button>
@@ -234,6 +235,30 @@
           </thead>
           <tbody id="truth-tbody">
             <tr><td colspan="8" style="color:var(--muted);">Waiting for Day 001 run...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Day 2 Q16.16 ALU Panel -->
+    <div class="card">
+      <h2>
+        <span>🧮 Day 002 Q16.16 Saturation ALU (1,011 Checks + RTX SQNR Audit)</span>
+        <span id="day2-status" class="tag-pass" style="font-size:0.86rem;">—</span>
+      </h2>
+      <div class="kpi-grid" id="day2-kpis" style="margin-bottom:12px;">
+        <div class="kpi"><div class="label">RTL Checks (11 Dir + 1000 Rnd)</div><div class="val">—</div></div>
+        <div class="kpi"><div class="label">RNE SQNR (dB)</div><div class="val">—</div></div>
+        <div class="kpi"><div class="label">RNE Bias (LSB)</div><div class="val">—</div></div>
+        <div class="kpi"><div class="label">Trunc Bias (LSB)</div><div class="val">—</div></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Op</th><th>Operands (Hex)</th><th>Outputs</th><th>Directed Trap Check</th></tr>
+          </thead>
+          <tbody id="day2-tbody">
+            <tr><td colspan="5" style="color:var(--muted);">Click <strong>Day 002 (Q16.16 ALU + VCD)</strong> or <strong>Check ALL</strong> to verify.</td></tr>
           </tbody>
         </table>
       </div>
@@ -472,15 +497,53 @@
       }
     }
 
+    async function runDay2() {
+      const btn = document.getElementById("btn-day2");
+      btn.disabled = true;
+      setStatus("Running Day 002 (Q16.16 ALU 1,011 RTL checks + GPU SQNR)...");
+      try {
+        const res = await fetch("/api/run/day2", { method: "POST" });
+        const data = await res.json();
+        document.getElementById("raw-log").textContent = data.stdout || data.error || "";
+        const st = document.getElementById("day2-status");
+        st.textContent = data.ok ? "PASS (1,011/1,011)" : "FAIL";
+        st.className = data.ok ? "tag-pass" : "tag-fail";
+
+        const kpis = document.getElementById("day2-kpis").querySelectorAll(".val");
+        kpis[0].textContent = data.ok ? "1011 / 1011 PASS" : "FAIL";
+        kpis[0].className = "val " + (data.ok ? "pass" : "fail");
+        kpis[1].textContent = `${data.gpu_quantization.sqnr_rne_db} dB`;
+        kpis[1].className = "val pass";
+        kpis[2].textContent = `${data.gpu_quantization.rne_bias_lsb}`;
+        kpis[2].className = "val pass";
+        kpis[3].textContent = `${data.gpu_quantization.trunc_bias_lsb}`;
+
+        const tbody = document.getElementById("day2-tbody");
+        tbody.innerHTML = data.rows.map(r => `
+          <tr>
+            <td>${r.time}</td><td>${r.op}</td><td>${r.inputs}</td><td>${r.outputs}</td>
+            <td style="color:#86efac;">${r.event}</td>
+          </tr>
+        `).join("");
+
+        lastVcd = data.vcd;
+        renderWaveform();
+        setStatus(data.ok ? "Day 002 Verified PASS (Waveform loaded)" : "Day 002 FAILED");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function runAll() {
       const btn = document.getElementById("btn-all");
       btn.disabled = true;
       try {
         await runDay1();
+        await runDay2();
         await runSoc();
         await runPytest();
         await runGpu();
-        setStatus("ALL CHECKS COMPLETE — Day 1, SoC/PQC/HFT, Pytest & GPU Verified!");
+        setStatus("ALL CHECKS COMPLETE — Day 1, Day 2, SoC/PQC/HFT, Pytest & GPU Verified!");
       } finally {
         btn.disabled = false;
       }
@@ -488,7 +551,7 @@
 
     (async () => {
       await loadOverview();
-      await runDay1();
+      await runDay2();
     })();
   </script>
 </body>

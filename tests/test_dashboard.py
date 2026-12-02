@@ -39,6 +39,7 @@ def test_dashboard_routes_and_day1_endpoint() -> None:
     assert r_ov.status_code == 200
     ov = r_ov.get_json()
     assert any(d["name"] == "day-001-counter" for d in ov["day_folders"])
+    assert any(d["name"] == "day-002-q16-fixed-point" for d in ov["day_folders"])
 
     r_day1 = client.post("/api/run/day1")
     assert r_day1.status_code == 200
@@ -47,6 +48,14 @@ def test_dashboard_routes_and_day1_endpoint() -> None:
     assert d1["golden"]["final_count"] == 4
     assert len(d1["rows"]) >= 7
     assert len(d1["vcd"]["signals"]) > 0
+
+    r_day2 = client.post("/api/run/day2")
+    assert r_day2.status_code == 200
+    d2 = r_day2.get_json()
+    assert d2["ok"] is True
+    assert d2["gpu_quantization"]["sqnr_rne_db"] > 80.0
+    assert len(d2["rows"]) == 11
+    assert len(d2["vcd"]["signals"]) > 0
 
     r_soc = client.post("/api/run/soc")
     assert r_soc.status_code == 200

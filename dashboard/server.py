@@ -24,8 +24,9 @@ from gpu.pqc_ntt_gpu import benchmark_pqc_ntt
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DAY1_DIR = REPO_ROOT / "day-by-day" / "day-001-counter"
+DAY2_DIR = REPO_ROOT / "day-by-day" / "day-002-q16-fixed-point"
 
-# Import Day 1 helper dynamically because `day-001-counter` uses hyphens
+# Import Day 1 & Day 2 helpers dynamically because folder names use hyphens
 import importlib.util
 
 _day1_spec = importlib.util.spec_from_file_location(
@@ -35,6 +36,14 @@ _day1_spec = importlib.util.spec_from_file_location(
 _day1_mod = importlib.util.module_from_spec(_day1_spec)  # type: ignore[arg-type]
 assert _day1_spec is not None and _day1_spec.loader is not None
 _day1_spec.loader.exec_module(_day1_mod)
+
+_day2_spec = importlib.util.spec_from_file_location(
+    "day2_golden_and_gpu_check",
+    DAY2_DIR / "day2_golden_and_gpu_check.py",
+)
+_day2_mod = importlib.util.module_from_spec(_day2_spec)  # type: ignore[arg-type]
+assert _day2_spec is not None and _day2_spec.loader is not None
+_day2_spec.loader.exec_module(_day2_mod)
 
 
 def create_app() -> Flask:
@@ -134,6 +143,69 @@ def create_app() -> Flask:
                 "vcd": vcd_data,
                 "golden": golden,
                 "gpu_latency": gpu_latency,
+            }
+        )
+
+    @app.post("/api/run/day2")
+    def run_day2():
+        if shutil.which("iverilog") is None or shutil.which("vvp") is None:
+            return jsonify({"ok": False, "error": "iverilog/vvp not found in PATH"}), 500
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vvp_file = Path(tmp) / "sim_day2.vvp"
+            comp = subprocess.run(
+                [
+                    "iverilog",
+                    "-g2012",
+                    "-Wall",
+                    "-o",
+                    str(vvp_file),
+                    "q16_16_alu.sv",
+                    "tb_q16_16_alu.sv",
+                ],
+                cwd=str(DAY2_DIR),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if comp.returncode != 0:
+                return jsonify({"ok": False, "error": comp.stderr or comp.stdout}), 500
+
+            sim = subprocess.run(
+                ["vvp", str(vvp_file)],
+                cwd=str(DAY2_DIR),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        vcd_path = DAY2_DIR / "tb_q16_16_alu.vcd"
+        vcd_data = parse_vcd(vcd_path) if vcd_path.exists() else {"signals": [], "end_time": 0, "timescale": "1ps"}
+        gpu_quant = _day2_mod.analyze_q16_snr_on_device(n_samples=250_000)
+
+        rows = []
+        for line in sim.stdout.splitlines():
+            if "|" in line and "ns" in line and "Time" not in line:
+                parts = [p.strip() for p in line.split("|")]
+                if len(parts) >= 5:
+                    rows.append(
+                        {
+                            "time": parts[0],
+                            "op": parts[1],
+                            "inputs": parts[2],
+                            "outputs": parts[3],
+                            "event": parts[4],
+                        }
+                    )
+
+        passed = (sim.returncode == 0) and ("PASS:" in sim.stdout) and ("FAIL:" not in sim.stdout)
+        return jsonify(
+            {
+                "ok": passed,
+                "stdout": sim.stdout,
+                "rows": rows,
+                "vcd": vcd_data,
+                "gpu_quantization": gpu_quant,
             }
         )
 
