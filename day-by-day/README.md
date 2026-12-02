@@ -21,8 +21,8 @@
 ### Week 1 — Core VLSI Primitives & White-Hat Foundations
 - **Day 001 (`day-001-counter/`) — DONE TODAY:** Parameterized Synchronous Counter (`10 ns` HFT Timestamper & Constant-Time PQC Watchdog)
   - *Check Output:* Cycle-by-cycle RTL table (`clk, rst_n, en, load, clear, count, overflow`) + GTKWave `tb_param_counter.vcd` + GPU jitter scorecard
-- **Day 002:** Fixed-Point `Q16.16` Arithmetic & Overflow Saturation Unit (HFT precision without FPU area)
-  - *Check Output:* Exact bit-vector comparison against Python `FixedPoint` for +/-/saturation edge cases
+- **Day 002 (`day-002-q16-fixed-point/`) — DONE:** Fixed-Point `Q16.16` Arithmetic & Symmetric Saturation ALU (Convergent RNE + `INT32_MIN` ABS Guard)
+  - *Check Output:* Exact bit-vector comparison against Python golden (11 directed + 1,000 random SV checks) + GTKWave `tb_q16_16_alu.vcd` + GPU 1M-sample SQNR audit
 - **Day 003:** Single-Cycle HFT Pre-Trade Risk Firewall (Auth/Kill, Max Qty, Position Limit, Price Collar)
   - *Check Output:* 6-scenario audit log showing `ALLOW` vs `REJECT` reason bitmask `[3:0]`
 - **Day 004:** Multiplier-Free Dual-EMA Alpha Filter (`>>> 2`, `>>> 4` shift-add HFT signal generator)
